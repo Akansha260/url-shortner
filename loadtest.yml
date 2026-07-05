@@ -1,0 +1,21 @@
+config:
+  target: "http://localhost:3000"
+  http:
+    followRedirects: false
+  phases:
+    - duration: 30
+      arrivalRate: 20   # 20 new virtual users per second
+      name: "Sustained load"
+
+scenarios:
+  - name: "Shorten and redirect"
+    flow:
+      - post:
+          url: "/shorten"
+          json:
+            longUrl: "https://example.com/{{ $randomString() }}"
+          capture:
+            json: "$.shortCode"
+            as: "code"
+      - get:
+          url: "/{{ code }}"
